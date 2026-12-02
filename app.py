@@ -10,6 +10,7 @@ from tabs.tab_reporte_diario import TabReporteDiario
 from tabs.tab_empleados import TabEmpleados
 from tabs.tab_productos_proveedores import TabProductosProveedores
 from tabs.tab_historial_compras import TabHistorialCompras
+from tabs.tab_usuarios import TabUsuarios
 
 
 class AppHeladeria:
@@ -19,6 +20,8 @@ class AppHeladeria:
         self.root.geometry("880x540")
         self.conn = None
         self.usuario_actual = ""
+        self.rol_actual = ""
+        self.tab_usuarios = None
 
         # Referencias a pestañas (para refrescarlas entre sí)
         self.tab_inventario = None
@@ -29,6 +32,7 @@ class AppHeladeria:
         self.tab_empleados = None
         self.tab_productos_prov = None
         self.tab_historial_compras = None
+        
 
         self.mostrar_login()
 
@@ -62,6 +66,17 @@ class AppHeladeria:
                 database="heladeria_db"
             )
             self.usuario_actual = user
+
+            # Determina el rol real desde la tabla usuario (root siempre es admin)
+            if user == "root":
+                self.rol_actual = "admin"
+            else:
+                cursor = self.conn.cursor()
+                cursor.execute("SELECT rol FROM usuario WHERE username = %s AND activo = TRUE", (user,))
+                fila = cursor.fetchone()
+                cursor.close()
+                self.rol_actual = fila[0] if fila else "empleado"
+
             self.construir_interfaz_principal()
         except mysql.connector.Error as err:
             messagebox.showerror("Error de conexión", f"No se pudo conectar:\n{err}")
@@ -107,7 +122,10 @@ class AppHeladeria:
         self.tab_empleados = None
         self.tab_productos_prov = None
 
-        if self.usuario_actual != "empleado_heladeria":
+        if self.rol_actual == "admin":
+            self.tab_usuarios = TabUsuarios(self.tabs, self)
+            self.tabs.add(self.tab_usuarios, text="Perfiles")
+
             self.tab_registrar_compra = TabRegistrarCompra(self.tabs, self)
             self.tabs.add(self.tab_registrar_compra, text="Registrar Compra")
 
@@ -119,6 +137,12 @@ class AppHeladeria:
 
             self.tab_productos_prov = TabProductosProveedores(self.tabs, self)
             self.tabs.add(self.tab_productos_prov, text="Productos y Proveedores")
+
+        ttk.Label(
+            barra,
+            text=f"Sesión: {self.usuario_actual} ({self.rol_actual.upper()})",
+            font=("Arial", 10, "bold")
+        ).pack(side="left")
 
     # ---------------- MÉTODOS DE SINCRONIZACIÓN ----------------
     def refrescar_stock(self):
@@ -132,6 +156,8 @@ class AppHeladeria:
     
     def refrescar_empleados(self):
         self.tab_movimientos.cargar_empleados_combo()
+        if self.tab_usuarios:
+            self.tab_usuarios.cargar_combo_empleados()
 
     def refrescar_catalogo(self):
         self.refrescar_stock()

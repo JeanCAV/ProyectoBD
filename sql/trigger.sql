@@ -1,5 +1,8 @@
 USE heladeria_db;
 
+DROP TRIGGER IF EXISTS trg_compra_suma_stock;
+DROP TRIGGER IF EXISTS trg_movimiento_actualiza_stock;
+
 DELIMITER //
 
 -- 1. Al registrar una compra, suma automáticamente al stock del producto
