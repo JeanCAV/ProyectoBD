@@ -9,6 +9,7 @@ from tabs.tab_registrar_compra import TabRegistrarCompra
 from tabs.tab_reporte_diario import TabReporteDiario
 from tabs.tab_empleados import TabEmpleados
 from tabs.tab_productos_proveedores import TabProductosProveedores
+from tabs.tab_historial_compras import TabHistorialCompras
 
 
 class AppHeladeria:
@@ -27,6 +28,7 @@ class AppHeladeria:
         self.tab_reporte = None
         self.tab_empleados = None
         self.tab_productos_prov = None
+        self.tab_historial_compras = None
 
         self.mostrar_login()
 
@@ -96,6 +98,9 @@ class AppHeladeria:
         self.tab_lista_compras = TabListaCompras(self.tabs, self)
         self.tabs.add(self.tab_lista_compras, text="Lista de Compras")
 
+        self.tab_historial_compras = TabHistorialCompras(self.tabs, self)
+        self.tabs.add(self.tab_historial_compras, text="Historial Compras")
+
         # Pestañas exclusivas para Administrador / root
         self.tab_registrar_compra = None
         self.tab_reporte = None
@@ -122,7 +127,9 @@ class AppHeladeria:
         self.tab_movimientos.cargar_filas()
         if self.tab_reporte:
             self.tab_reporte.cargar_reporte()
-
+        if self.tab_historial_compras:
+            self.tab_historial_compras.cargar_historial()
+    
     def refrescar_empleados(self):
         self.tab_movimientos.cargar_empleados_combo()
 
@@ -133,3 +140,5 @@ class AppHeladeria:
         if self.tab_productos_prov:
             self.tab_productos_prov.cargar_combo_proveedores()
             self.tab_productos_prov.cargar_productos_proveedores()
+        if self.tab_historial_compras:
+            self.tab_historial_compras.cargar_combo_productos()
