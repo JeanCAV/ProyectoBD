@@ -1,5 +1,3 @@
--- Descomenta la siguiente línea SOLO si quieres borrar todo y empezar desde cero:
--- DROP DATABASE IF EXISTS heladeria_db;
 
 CREATE DATABASE IF NOT EXISTS heladeria_db
 CHARACTER SET utf8mb4
