@@ -12,6 +12,7 @@ GRANT SELECT ON heladeria_db.empleado TO 'empleado'@'localhost';
 GRANT SELECT ON heladeria_db.usuario TO 'empleado'@'localhost';
 GRANT SELECT ON heladeria_db.vista_lista_compras TO 'empleado'@'localhost';
 GRANT SELECT, INSERT ON heladeria_db.movimiento TO 'empleado'@'localhost';
+FLUSH PRIVILEGES;
 
 -- Registrar ambos perfiles en la tabla usuario
 INSERT IGNORE INTO usuario (username, rol, activo) VALUES

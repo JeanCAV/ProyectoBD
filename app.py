@@ -97,7 +97,11 @@ class AppHeladeria:
 
         barra = ttk.Frame(self.root, padding=8)
         barra.pack(fill="x")
-        ttk.Label(barra, text=f"Sesión iniciada como: {self.usuario_actual}", font=("Arial", 10, "bold")).pack(side="left")
+        ttk.Label(
+            barra,
+            text=f"Sesión: {self.usuario_actual} ({self.rol_actual.upper()})",
+            font=("Arial", 10, "bold")
+        ).pack(side="left")
         ttk.Button(barra, text="Cerrar sesión", command=self.cerrar_sesion).pack(side="right")
 
         self.tabs = ttk.Notebook(self.root)
@@ -113,21 +117,21 @@ class AppHeladeria:
         self.tab_lista_compras = TabListaCompras(self.tabs, self)
         self.tabs.add(self.tab_lista_compras, text="Lista de Compras")
 
-        self.tab_historial_compras = TabHistorialCompras(self.tabs, self)
-        self.tabs.add(self.tab_historial_compras, text="Historial Compras")
-
-        # Pestañas exclusivas para Administrador / root
+        # Reinicia referencias exclusivas de Admin
         self.tab_registrar_compra = None
+        self.tab_historial_compras = None
         self.tab_reporte = None
         self.tab_empleados = None
         self.tab_productos_prov = None
+        self.tab_usuarios = None
 
+        # Pestañas exclusivas para Administrador
         if self.rol_actual == "admin":
-            self.tab_usuarios = TabUsuarios(self.tabs, self)
-            self.tabs.add(self.tab_usuarios, text="Perfiles")
-
             self.tab_registrar_compra = TabRegistrarCompra(self.tabs, self)
             self.tabs.add(self.tab_registrar_compra, text="Registrar Compra")
+
+            self.tab_historial_compras = TabHistorialCompras(self.tabs, self)
+            self.tabs.add(self.tab_historial_compras, text="Historial Compras")
 
             self.tab_reporte = TabReporteDiario(self.tabs, self)
             self.tabs.add(self.tab_reporte, text="Reporte Diario")
@@ -138,11 +142,8 @@ class AppHeladeria:
             self.tab_productos_prov = TabProductosProveedores(self.tabs, self)
             self.tabs.add(self.tab_productos_prov, text="Productos y Proveedores")
 
-        ttk.Label(
-            barra,
-            text=f"Sesión: {self.usuario_actual} ({self.rol_actual.upper()})",
-            font=("Arial", 10, "bold")
-        ).pack(side="left")
+            self.tab_usuarios = TabUsuarios(self.tabs, self)
+            self.tabs.add(self.tab_usuarios, text="Perfiles")
 
     # ---------------- MÉTODOS DE SINCRONIZACIÓN ----------------
     def refrescar_stock(self):
